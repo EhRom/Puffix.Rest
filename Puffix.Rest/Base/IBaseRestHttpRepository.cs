@@ -4,14 +4,6 @@ public interface IBaseRestHttpRepository<QueryInformationContainerT, TokenT, Que
     where QueryInformationContainerT : IQueryInformation<TokenT>
     where TokenT : IToken
 {
-    QueryInformationContainerT BuildUnauthenticatedQuery(HttpMethod httpMethod, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
-
-    QueryInformationContainerT BuildUnauthenticatedQuery(HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
-
-    QueryInformationContainerT BuildAuthenticatedQuery(TokenT token, HttpMethod httpMethod, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
-
-    QueryInformationContainerT BuildAuthenticatedQuery(TokenT token, HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
-
     Task<string> HttpAsync(QueryInformationContainerT queryInformation);
 
     Task<Stream> HttpStreamAsync(QueryInformationContainerT queryInformation);

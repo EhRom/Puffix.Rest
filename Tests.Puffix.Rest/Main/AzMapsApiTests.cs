@@ -13,7 +13,6 @@ namespace Tests.Puffix.Rest.Main;
 
 public class AzMapsApiTests
 {
-
     private IIoCContainerWithConfiguration container;
 
     [SetUp]
@@ -46,7 +45,7 @@ public class AzMapsApiTests
             };
             IQueryContent queryContent = EmptyContent.CreateNew();
 
-            IAzMapsApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, azMapsBaseUri, azMapsSearchAddressQeuryPath, queryParameters, queryContent);
+            IAzMapsApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IAzMapsApiQueryInformation.EmptyHeaders, azMapsBaseUri, azMapsSearchAddressQeuryPath, queryParameters, queryContent);
 
             string actualResult = await httpRepository.HttpAsync(queryInformation);
 
@@ -88,7 +87,7 @@ public class AzMapsApiTests
                     StatusCode = HttpStatusCode.OK,
                     Content = expectedHttpContent
                 });
-             
+
             using HttpClient httpClient = new HttpClient(mockHttpMessageHandlerMock.Object);
 
             httpClientFactoryMock.Setup(httpClientFactory => httpClientFactory.CreateClient(It.IsAny<string>()))
@@ -97,7 +96,7 @@ public class AzMapsApiTests
 
             // Test
             IQueryContent queryContent = EmptyContent.CreateNew();
-            IAzMapsApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, azMapsBaseUri, azMapsSearchAddressQueryPath, queryParameters, queryContent);
+            IAzMapsApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IAzMapsApiQueryInformation.EmptyHeaders, azMapsBaseUri, azMapsSearchAddressQueryPath, queryParameters, queryContent);
             string actualResult = await httpRepository.HttpAsync(queryInformation);
 
             // Check calls

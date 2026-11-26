@@ -7,4 +7,6 @@ public abstract class RestHttpRepository<QueryInformationContainerT, TokenT>(IHt
     IRestHttpRepository<QueryInformationContainerT, TokenT>
     where QueryInformationContainerT : IQueryInformation<TokenT>
     where TokenT : IToken
-{ }
+{
+    public abstract QueryInformationContainerT BuildQuery(TokenT token, HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, IQueryContent queryContent);
+}

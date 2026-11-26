@@ -50,7 +50,7 @@ public class OpenWeatherApiTests
             };
             IQueryContent queryContent = EmptyContent.CreateNew();
 
-            IOpenWeatherApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, owWeatherApiBaseUri, string.Empty, queryParameters, queryContent);
+            IOpenWeatherApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IOpenWeatherApiQueryInformation.EmptyHeaders, owWeatherApiBaseUri, string.Empty, queryParameters, queryContent);
             string actualResult = await httpRepository.HttpAsync(queryInformation);
 
             Assert.That(actualResult, Is.Not.Null);
@@ -80,7 +80,7 @@ public class OpenWeatherApiTests
             };
             IQueryContent queryContent = EmptyContent.CreateNew();
 
-            IOpenWeatherApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, owWeatherApiBaseUri, string.Empty, queryParameters, queryContent);
+            IOpenWeatherApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IOpenWeatherApiQueryInformation.EmptyHeaders, owWeatherApiBaseUri, string.Empty, queryParameters, queryContent);
             IResultInformation<string> actualResult = await httpRepository.HttpWithStatusAsync(queryInformation);
 
             Assert.That(actualResult, Is.Not.Null);
@@ -134,7 +134,7 @@ public class OpenWeatherApiTests
 
             string expectedQueryParameters = BuildExpectedQueryParameters(queryParameters);
 
-            IOpenWeatherApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, owWeatherApiBaseUri, string.Empty, queryParameters, queryContent);
+            IOpenWeatherApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IOpenWeatherApiQueryInformation.EmptyHeaders, owWeatherApiBaseUri, string.Empty, queryParameters, queryContent);
             string actualResult = await httpRepository.HttpAsync(queryInformation);
 
             // Check calls

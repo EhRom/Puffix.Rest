@@ -40,7 +40,7 @@ public class IpifyApiTests
             IDictionary<string, string> queryParameters = new Dictionary<string, string>();
             IQueryContent queryContent = EmptyContent.CreateNew();
 
-            IIpifyApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, ipifyUri, string.Empty, queryParameters, queryContent);
+            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, queryParameters, queryContent);
             string actualResult = await httpRepository.HttpAsync(queryInformation);
 
             Assert.That(actualResult, Is.Not.Null);
@@ -65,7 +65,7 @@ public class IpifyApiTests
             IDictionary<string, string> queryParameters = new Dictionary<string, string>();
             IQueryContent queryContent = EmptyContent.CreateNew();
 
-            IIpifyApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, ipifyUri, string.Empty, queryParameters, queryContent);
+            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, queryParameters, queryContent);
             IResultInformation<string> actualResult = await httpRepository.HttpWithStatusAsync(queryInformation);
 
             Assert.That(actualResult, Is.Not.Null);
@@ -111,7 +111,7 @@ public class IpifyApiTests
             IDictionary<string, string> queryParameters = new Dictionary<string, string>();
             IQueryContent queryContent = EmptyContent.CreateNew();
 
-            IIpifyApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, ipifyUri, string.Empty, queryParameters, queryContent);
+            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, queryParameters, queryContent);
 
             string actualResult = await httpRepository.HttpAsync(queryInformation);
 
@@ -167,7 +167,7 @@ public class IpifyApiTests
             IDictionary<string, string> queryParameters = new Dictionary<string, string>();
             IQueryContent queryContent = EmptyContent.CreateNew();
 
-            IIpifyApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, ipifyUri, string.Empty, queryParameters, queryContent);
+            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, queryParameters, queryContent);
 
             IResultInformation<string> actualResult = await httpRepository.HttpWithStatusAsync(queryInformation);
 

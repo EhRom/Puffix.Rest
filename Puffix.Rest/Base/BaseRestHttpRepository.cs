@@ -11,13 +11,13 @@ public abstract class BaseRestHttpRepository<QueryInformationContainerT, TokenT,
 
     protected readonly IHttpClientFactory httpClientFactory = httpClientFactory;
 
-    public abstract QueryInformationContainerT BuildUnauthenticatedQuery(HttpMethod httpMethod, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
+    //public abstract QueryInformationContainerT BuildUnauthenticatedQuery(HttpMethod httpMethod, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
 
-    public abstract QueryInformationContainerT BuildUnauthenticatedQuery(HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
+    //public abstract QueryInformationContainerT BuildUnauthenticatedQuery(HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
 
-    public abstract QueryInformationContainerT BuildAuthenticatedQuery(TokenT token, HttpMethod httpMethod, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
+    //public abstract QueryInformationContainerT BuildAuthenticatedQuery(TokenT token, HttpMethod httpMethod, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
 
-    public abstract QueryInformationContainerT BuildAuthenticatedQuery(TokenT token, HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
+    //public abstract QueryInformationContainerT BuildAuthenticatedQuery(TokenT token, HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
 
     protected static string BuildUri(string apiUri, string queryPath, string queryParameters)
     {
@@ -136,7 +136,16 @@ public abstract class BaseRestHttpRepository<QueryInformationContainerT, TokenT,
     private async Task<HttpResponseMessage> HttpCall(HttpClient httpClient, QueryInformationContainerT queryInformation)
     {
         Task<HttpResponseMessage> responseMessageTask;
-        if (queryInformation.QuerytHttpMethod == HttpMethod.Get)
+        if (queryInformation.QuerytHttpMethod == HttpMethod.Get && queryInformation.GetQueryContentType() == typeof(FormQueryContent))
+        {
+            HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, queryInformation.GetUriWithParameters())
+            {
+                Content = queryInformation.GetQueryContent()
+            };
+
+            responseMessageTask = httpClient.SendAsync(request);
+        }
+        else if (queryInformation.QuerytHttpMethod == HttpMethod.Get)
         {
             responseMessageTask = httpClient.GetAsync(queryInformation.GetUriWithParameters());
         }

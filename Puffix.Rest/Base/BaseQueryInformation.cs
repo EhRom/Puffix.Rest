@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using System.Web;
 
 namespace Puffix.Rest.Base;
 
@@ -69,11 +70,16 @@ public class BaseQueryInformation<TokenT, QueryContentT>(HttpMethod httpMethod, 
         {
             if (queryParameterBuilder.Length > 0)
                 queryParameterBuilder.Append("&");
-
+            
             queryParameterBuilder.Append($"{parameterKey}={queryParameters[parameterKey]}");
         }
 
         return queryParameterBuilder.ToString();
+    }
+
+    public Type GetQueryContentType()
+    {
+        return queryContent?.GetType() ?? typeof(EmptyContent);
     }
 
     public virtual HttpContent? GetQueryContent()

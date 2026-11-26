@@ -14,5 +14,9 @@ public class FormQueryContent(IDictionary<string, string> queryContent) : IQuery
         FormUrlEncodedContent content = new FormUrlEncodedContent(queryContent);
         return content;
     }
-}
 
+    internal IDictionary<string, string> GetQueryContentParameters()
+    {
+        return queryContent;
+    }
+}

@@ -41,19 +41,19 @@ public class OvhApiTests
             IOvhApiHttpRepository httpRepository = container.Resolve<IOvhApiHttpRepository>();
 
             IQueryContent queryContent = EmptyContent.CreateNew();
-
-            IOvhApiQueryInformation authQueryInformation = httpRepository.BuildUnauthenticatedQuery(HttpMethod.Get, baseUri, authenticationUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
+            
+            IOvhApiQueryInformation authQueryInformation = httpRepository.BuildQuery(HttpMethod.Get, IOvhApiQueryInformation.EmptyHeaders, baseUri, authenticationUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
             string referenceUnixTime = await httpRepository.HttpAsync(authQueryInformation);
             token.SetReferenceUnixTime(referenceUnixTime);
 
-            IOvhApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, baseUri, accountUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
+            IOvhApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IOvhApiQueryInformation.EmptyHeaders, baseUri, accountUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
             string result = await httpRepository.HttpAsync(queryInformation);
 
-            IOvhApiQueryInformation queryInformationBis = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, baseUri, logsUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
+            IOvhApiQueryInformation queryInformationBis = httpRepository.BuildQuery(token, HttpMethod.Get, IOvhApiQueryInformation.EmptyHeaders, baseUri, logsUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
             long[] resultBis = await httpRepository.HttpJsonAsync<long[]>(queryInformationBis);
 
             string logUriPath = resultBis.Any() ? $"{logsUriPath}/{resultBis.First()}" : logsUriPath;
-            IOvhApiQueryInformation queryInformationTer = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, baseUri, logUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
+            IOvhApiQueryInformation queryInformationTer = httpRepository.BuildQuery(token, HttpMethod.Get, IOvhApiQueryInformation.EmptyHeaders, baseUri, logUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
             string resultTer = await httpRepository.HttpAsync(queryInformationTer);
 
             Assert.Multiple(() =>
@@ -102,7 +102,7 @@ public class OvhApiTests
 
             // Test
             IQueryContent queryContent = EmptyContent.CreateNew();
-            IOvhApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, baseUri, logsUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
+            IOvhApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IOvhApiQueryInformation.EmptyHeaders, baseUri, logsUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
 
             long[] actualResult = await httpRepository.HttpJsonAsync<long[]>(queryInformation);
 
@@ -159,7 +159,7 @@ public class OvhApiTests
 
             // Test
             IQueryContent queryContent = EmptyContent.CreateNew();
-            IOvhApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, baseUri, logsUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
+            IOvhApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IOvhApiQueryInformation.EmptyHeaders, baseUri, logsUriPath, IOvhApiQueryInformation.EmptyQueryParameters, queryContent);
             try
             {
                 await httpRepository.HttpJsonAsync<long[]>(queryInformation);

@@ -2,7 +2,7 @@ f# Puffix REST
 
 Library to handle REST API in your project.
 
-[![Build and pusblish](https://github.com/EhRom/Puffix.Rest/actions/workflows/dotnet-core.yml/badge.svg)](https://github.com/EhRom/Puffix.Rest/actions/workflows/dotnet-core.yml)
+[![Build status](https://github.com/EhRom/Puffix.Rest/actions/workflows/main.yml/badge.svg)](https://github.com/EhRom/Puffix.Rest/actions/workflows/main.yml)
 
 ![NuGet Version](https://img.shields.io/nuget/v/Puffix.Rest)
 

@@ -13,6 +13,8 @@ public interface IQueryInformation<TokenT>
 
     Uri GetUriWithParameters();
 
+    Type GetQueryContentType();
+    
     HttpContent? GetQueryContent();
 
     IDictionary<string, IEnumerable<string>> GetAuthenticationHeader();
