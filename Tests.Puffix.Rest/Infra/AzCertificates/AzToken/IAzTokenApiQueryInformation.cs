@@ -7,5 +7,4 @@ public interface IAzTokenApiQueryInformation : IQueryInformation<IAzTokenApiToke
     public static IDictionary<string, IEnumerable<string>> EmptyHeaders = new Dictionary<string, IEnumerable<string>>();
 
     public static IDictionary<string, string> EmptyQueryParameters = new Dictionary<string, string>();
-
 }
