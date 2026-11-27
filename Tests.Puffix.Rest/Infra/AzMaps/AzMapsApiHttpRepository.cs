@@ -8,6 +8,6 @@ public class AzMapsApiHttpRepository(IHttpClientFactory httpClientFactory) :
 {
     public override IAzMapsApiQueryInformation BuildQuery(IAzMapsApiToken token, HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, IQueryContent queryContent)
     {
-        return AzMapsApiQueryInformation.CreateNewUnauthenticatedQuery(httpMethod, headers, apiUri, queryPath, queryParameters, queryContent);
+        return AzMapsApiQueryInformation.CreateNewQuery(token, httpMethod, headers, apiUri, queryPath, queryParameters, queryContent);
     }
 }

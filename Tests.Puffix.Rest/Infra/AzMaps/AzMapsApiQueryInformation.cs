@@ -6,12 +6,7 @@ public class AzMapsApiQueryInformation(HttpMethod httpMethod, IAzMapsApiToken? t
     QueryInformation<IAzMapsApiToken>(httpMethod, token, headers, baseUri, queryPath, queryParameters, queryContent),
     IAzMapsApiQueryInformation
 {
-    public static IAzMapsApiQueryInformation CreateNewUnauthenticatedQuery(HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, IQueryContent queryContent)
-    {
-        return new AzMapsApiQueryInformation(httpMethod, default, headers, apiUri, queryPath, queryParameters, queryContent);
-    }
-
-    public static IAzMapsApiQueryInformation CreateNewAuthenticatedQuery(IAzMapsApiToken token, HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, IQueryContent queryContent)
+    public static IAzMapsApiQueryInformation CreateNewQuery(IAzMapsApiToken token, HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, IQueryContent queryContent)
     {
         return new AzMapsApiQueryInformation(httpMethod, token, headers, apiUri, queryPath, queryParameters, queryContent);
     }
