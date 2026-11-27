@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace Tests.Puffix.Rest.Infra.AzCertificates.AzToken;
+namespace Tests.Puffix.Rest.Infra.AzCertificates.AzTokens;
 
 public class AzAccessToken
 {

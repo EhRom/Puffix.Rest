@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
-using Tests.Puffix.Rest.Infra.AzCertificates.AzToken;
+using Tests.Puffix.Rest.Infra.AzCertificates.AzTokens;
 
 namespace Tests.Puffix.Rest.Infra.AzCertificates;
 
