@@ -21,4 +21,13 @@ public class AzAccessToken
 
     [JsonPropertyName("access_token")]
     public string AccessToken { get; set; } = string.Empty;
+
+    public static bool IsValid(AzAccessToken? accessToken)
+    {
+        return accessToken is not null &&
+               long.TryParse(accessToken.ExpiresOn, out long expiresOn) &&
+               long.TryParse(accessToken.NotBefore, out long notBefore) &&
+               DateTimeOffset.FromUnixTimeSeconds(expiresOn) > DateTimeOffset.UtcNow &&
+               DateTimeOffset.FromUnixTimeSeconds(notBefore) < DateTimeOffset.UtcNow;
+    }
 }
