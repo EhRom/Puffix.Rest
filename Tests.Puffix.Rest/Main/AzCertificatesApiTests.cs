@@ -65,6 +65,37 @@ public class AzCertificatesApiTests
                 Assert.That(actualResult.AccessToken, Is.Not.Null.And.Not.Empty);
             });
 
+            IAzCertificatesApiToken azCertificatesApiToken = container.Resolve<IAzCertificatesApiToken>();
+            azCertificatesApiToken.SetToken(actualResult);
+
+            IQueryContent emptyContent = EmptyContent.CreateNew();
+
+            IAzCertificatesApiHttpRepository azCertificatesHttpRepository = container.Resolve<IAzCertificatesApiHttpRepository>();
+
+            const string MANAGEMENT_URI = "https://management.azure.com/subscriptions";
+            string azCertficatesApiSubscriptionId = container.Configuration[nameof(azCertficatesApiSubscriptionId)] ?? string.Empty;
+            string certificatesQueryPath = $"{azCertficatesApiSubscriptionId}/providers/Microsoft.Web/certificates?api-version=2024-11-01";
+            IAzCertificatesApiQueryInformation azCertificatesQueryInformation = azCertificatesHttpRepository.BuildQuery(azCertificatesApiToken, HttpMethod.Get, IAzCertificatesApiQueryInformation.EmptyHeaders, MANAGEMENT_URI, certificatesQueryPath, IAzCertificatesApiQueryInformation.EmptyQueryParameters, emptyContent);
+
+            AzWebSiteCertificateReferenceCollection certificateCollectionResult =
+                await azCertificatesHttpRepository.HttpJsonAsync<AzWebSiteCertificateReferenceCollection>(azCertificatesQueryInformation);
+
+            // TODO add tests
+            Assert.Multiple(() =>
+            {
+                Assert.That(certificateCollectionResult, Is.Not.Null);
+                Assert.That(certificateCollectionResult.Collection, Is.Not.Null);
+                Assert.That(certificateCollectionResult.Collection.Count(), Is.EqualTo(10));
+
+                foreach (AzWebSiteCertificateReference certificateResult in certificateCollectionResult.Collection)
+                {
+                    Assert.That(certificateResult, Is.Not.Null);
+
+                    Assert.That(certificateResult.Properties, Is.Not.Null);
+                }
+            });
+
+            // TODO last call
         }
         catch (Exception error)
         {
