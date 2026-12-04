@@ -1,11 +1,11 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Puffix.IoC.Configuration;
 using Puffix.Rest;
-using System.Reflection.PortableExecutable;
 using Tests.Puffix.Rest.Infra;
-using Tests.Puffix.Rest.Infra.AzCertificates.AzToken;
-using Tests.Puffix.Rest.Infra.AzMaps;
-using static System.Net.WebRequestMethods;
+using Tests.Puffix.Rest.Infra.AzCertificates;
+using Tests.Puffix.Rest.Infra.AzCertificates.AzTokens;
+using Tests.Puffix.Rest.Infra.AzCertificates.AzTokens.Models;
+using Tests.Puffix.Rest.Infra.AzCertificates.Models;
 
 namespace Tests.Puffix.Rest.Main;
 
@@ -33,10 +33,10 @@ public class AzCertificatesApiTests
             const string RESOURCE_URI = "https://management.azure.com";
             string azCertficatesApiGetTokenUri = container.Configuration[nameof(azCertficatesApiGetTokenUri)] ?? string.Empty;
 
-            IAzTokenApiToken token = container.Resolve<IAzTokenApiToken>();
-            IAzTokenApiHttpRepository httpRepository = container.Resolve<IAzTokenApiHttpRepository>();
+            IAzTokensApiToken token = container.Resolve<IAzTokensApiToken>();
+            IAzTokensApiHttpRepository azTokensHttpRepository = container.Resolve<IAzTokensApiHttpRepository>();
 
-            IQueryContent queryContent = FormQueryContent.CreateNew(new Dictionary<string, string>()
+            IQueryContent azTokensQueryContent = FormQueryContent.CreateNew(new Dictionary<string, string>()
             {
                 { "grant_type", "client_credentials" },
                 { "client_id",  container.Configuration["azCertficatesApiApplicationId"] ?? string.Empty },
@@ -44,8 +44,15 @@ public class AzCertificatesApiTests
                 { "resource", RESOURCE_URI }
             });
 
-            IAzTokenApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IAzTokenApiQueryInformation.EmptyHeaders, azCertficatesApiGetTokenUri, string.Empty, IAzTokenApiQueryInformation.EmptyQueryParameters, queryContent);
-            AzAccessToken actualResult = await httpRepository.HttpJsonAsync<AzAccessToken>(queryInformation);
+            IAzTokensApiQueryInformation azTokensQueryInformation = azTokensHttpRepository.BuildQuery(
+                    token,
+                    HttpMethod.Post,
+                    IAzTokensApiQueryInformation.EmptyHeaders,
+                    azCertficatesApiGetTokenUri,
+                    string.Empty, IAzTokensApiQueryInformation.EmptyQueryParameters,
+                    azTokensQueryContent
+                );
+            AzAccessToken actualResult = await azTokensHttpRepository.HttpJsonAsync<AzAccessToken>(azTokensQueryInformation);
             Assert.Multiple(() =>
             {
                 Assert.That(actualResult, Is.Not.Null);
@@ -57,8 +64,6 @@ public class AzCertificatesApiTests
 
                 Assert.That(actualResult.AccessToken, Is.Not.Null.And.Not.Empty);
             });
-
-            // TODO call management API
 
         }
         catch (Exception error)
