@@ -11,6 +11,8 @@ public abstract class BaseRestHttpRepository<QueryInformationContainerT, TokenT,
 
     protected readonly IHttpClientFactory httpClientFactory = httpClientFactory;
 
+    protected abstract string? HttpClientName { get; }
+
     protected static string BuildUri(string apiUri, string queryPath, string queryParameters)
     {
         string builtUri = apiUri.TrimEnd('/');
@@ -69,7 +71,7 @@ public abstract class BaseRestHttpRepository<QueryInformationContainerT, TokenT,
 
     private async Task<IResultInformation<ResultT>> BaseCallHttpAsync<ResultT>(QueryInformationContainerT queryInformation, Func<HttpContent, Task<ResultT>> extractResult, bool sendErrorOnNotSuccessCode)
     {
-        using HttpClient httpClient = httpClientFactory.CreateClient(GetType().FullName ?? string.Empty);
+        using HttpClient httpClient = httpClientFactory.CreateClient(HttpClientName ?? GetType().FullName!);
 
         foreach (KeyValuePair<string, IEnumerable<string>> header in queryInformation.Headers)
         {

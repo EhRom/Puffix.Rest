@@ -8,6 +8,8 @@ public abstract class BasicRestHttpRepository<QueryInformationContainerT, TokenT
     where QueryInformationContainerT : IQueryInformation<TokenT>
     where TokenT : IToken
 {
+    protected override string? HttpClientName => null;
+
     public abstract QueryInformationContainerT BuildUnauthenticatedQuery(HttpMethod httpMethod, string apiUri, string queryPath, IDictionary<string, string> queryParameters, string queryContent);
 
     public abstract QueryInformationContainerT BuildUnauthenticatedQuery(HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, string queryContent);
