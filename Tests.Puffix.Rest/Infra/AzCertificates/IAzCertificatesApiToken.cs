@@ -1,5 +1,5 @@
 ﻿using Puffix.Rest;
-using Tests.Puffix.Rest.Infra.AzCertificates.AzTokens;
+using Tests.Puffix.Rest.Infra.AzCertificates.AzTokens.Models;
 
 namespace Tests.Puffix.Rest.Infra.AzCertificates;
 

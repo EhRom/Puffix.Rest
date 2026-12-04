@@ -1,12 +1,9 @@
-﻿using Microsoft.Extensions.Configuration;
-using Tests.Puffix.Rest.Infra.AzCertificates.AzTokens;
+﻿using Tests.Puffix.Rest.Infra.AzCertificates.AzTokens.Models;
 
 namespace Tests.Puffix.Rest.Infra.AzCertificates;
 
-public class AzCertificatesApiToken(IConfiguration configuration) : IAzCertificatesApiToken
+public class AzCertificatesApiToken : IAzCertificatesApiToken
 {
-    private readonly string token = configuration["tokenParamaterName"] ?? string.Empty;
-
     private AzAccessToken? accessToken;
 
     public void SetToken(AzAccessToken accessToken)
@@ -21,7 +18,7 @@ public class AzCertificatesApiToken(IConfiguration configuration) : IAzCertifica
 
         return new Dictionary<string, IEnumerable<string>>()
         {
-            { IAzCertificatesApiToken.AUTHORIZATION_HEADER_NAME, [$"Beared {token}"] },
+            { IAzCertificatesApiToken.AUTHORIZATION_HEADER_NAME, [$"Bearer {accessToken!.AccessToken}"] },
         };
     }
 }
