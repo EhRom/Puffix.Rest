@@ -11,14 +11,6 @@ public abstract class BaseRestHttpRepository<QueryInformationContainerT, TokenT,
 
     protected readonly IHttpClientFactory httpClientFactory = httpClientFactory;
 
-    //public abstract QueryInformationContainerT BuildUnauthenticatedQuery(HttpMethod httpMethod, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
-
-    //public abstract QueryInformationContainerT BuildUnauthenticatedQuery(HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
-
-    //public abstract QueryInformationContainerT BuildAuthenticatedQuery(TokenT token, HttpMethod httpMethod, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
-
-    //public abstract QueryInformationContainerT BuildAuthenticatedQuery(TokenT token, HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, QueryContentT queryContent);
-
     protected static string BuildUri(string apiUri, string queryPath, string queryParameters)
     {
         string builtUri = apiUri.TrimEnd('/');
@@ -140,7 +132,7 @@ public abstract class BaseRestHttpRepository<QueryInformationContainerT, TokenT,
         {
             HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, queryInformation.GetUriWithParameters())
             {
-                Content = queryInformation.GetQueryContent()
+                Content = queryInformation.GetQueryContent() ?? throw new Exception("The content is not set")
             };
 
             responseMessageTask = httpClient.SendAsync(request);
