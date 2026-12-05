@@ -28,6 +28,12 @@ public class AzCertificatesApiTests
     [Test] // > Sample method, only for local use
     public async Task Test()
     {
+        // NOTE: TEST
+        // - To update the 
+        // Website Contributor on the Resource Group
+        // KeyVault Contributor on the KeyVault
+        // Reader
+
         try
         {
             const string RESOURCE_URI = "https://management.azure.com";
@@ -46,7 +52,7 @@ public class AzCertificatesApiTests
 
             IAzTokensApiQueryInformation azTokensQueryInformation = azTokensHttpRepository.BuildQuery(
                     token,
-                    HttpMethod.Post,
+                    HttpMethod.Get,
                     IAzTokensApiQueryInformation.EmptyHeaders,
                     azCertficatesApiGetTokenUri,
                     string.Empty, IAzTokensApiQueryInformation.EmptyQueryParameters,
@@ -75,8 +81,15 @@ public class AzCertificatesApiTests
             const string MANAGEMENT_URI = "https://management.azure.com/subscriptions";
             string azCertficatesApiSubscriptionId = container.Configuration[nameof(azCertficatesApiSubscriptionId)] ?? string.Empty;
             string certificatesQueryPath = $"{azCertficatesApiSubscriptionId}/providers/Microsoft.Web/certificates?api-version=2024-11-01";
-            IAzCertificatesApiQueryInformation azCertificatesQueryInformation = azCertificatesHttpRepository.BuildQuery(azCertificatesApiToken, HttpMethod.Get, IAzCertificatesApiQueryInformation.EmptyHeaders, MANAGEMENT_URI, certificatesQueryPath, IAzCertificatesApiQueryInformation.EmptyQueryParameters, emptyContent);
-
+            IAzCertificatesApiQueryInformation azCertificatesQueryInformation = azCertificatesHttpRepository.BuildQuery(
+                    azCertificatesApiToken,
+                    HttpMethod.Get,
+                    IAzCertificatesApiQueryInformation.EmptyHeaders,
+                    MANAGEMENT_URI,
+                    certificatesQueryPath,
+                    IAzCertificatesApiQueryInformation.EmptyQueryParameters,
+                    emptyContent
+                );
             AzWebSiteCertificateReferenceCollection certificateCollectionResult =
                 await azCertificatesHttpRepository.HttpJsonAsync<AzWebSiteCertificateReferenceCollection>(azCertificatesQueryInformation);
 
@@ -91,11 +104,40 @@ public class AzCertificatesApiTests
                 {
                     Assert.That(certificateResult, Is.Not.Null);
 
+                    // TODO
                     Assert.That(certificateResult.Properties, Is.Not.Null);
+
+                    // TODO
                 }
             });
 
-            // TODO last call
+            foreach (AzWebSiteCertificateReference certificateReference in certificateCollectionResult.Collection)
+            {
+                AzWebSiteCertificateReferenceUpdateQuery azWebSiteCertificateReferenceUpdateQuery = AzWebSiteCertificateReferenceUpdateQuery.CreateNew(certificateReference);
+
+                string updateCertificateReferenceQueryPath = $"{azCertficatesApiSubscriptionId}/resourceGroups/{certificateReference.Properties.ResourceGroup}/providers/Microsoft.Web/certificates/{certificateReference.Name}?api-version=2024-11-01";
+                IAzCertificatesApiQueryInformation updateCertificateReferenceQuery = azCertificatesHttpRepository.BuildQuery(
+                        azCertificatesApiToken,
+                        HttpMethod.Put,
+                        IAzCertificatesApiQueryInformation.EmptyHeaders,
+                        MANAGEMENT_URI,
+                        updateCertificateReferenceQueryPath,
+                        IAzCertificatesApiQueryInformation.EmptyQueryParameters,
+                        JsonQueryContent.CreateNew(azWebSiteCertificateReferenceUpdateQuery)
+                    );
+
+                AzWebSiteCertificateReference updateCertificateReferenceResult = await azCertificatesHttpRepository.HttpJsonAsync<AzWebSiteCertificateReference>(updateCertificateReferenceQuery);
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(updateCertificateReferenceResult, Is.Not.Null);
+
+                    // TODO
+                    Assert.That(updateCertificateReferenceResult.Properties, Is.Not.Null);
+
+                    // TODO
+                });
+            }
         }
         catch (Exception error)
         {
