@@ -241,6 +241,10 @@ public class AzCertificatesApiTests
             Assert.That(actualResult.AccessToken, Is.Not.Null.And.Not.Empty);
         });
 
+        long notBefore = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        actualResult.NotBefore = notBefore.ToString();
+        actualResult.ExpiresOn = (notBefore + long.Parse(actualResult.ExpiresIn)).ToString();
+
         return actualResult;
     }
 
