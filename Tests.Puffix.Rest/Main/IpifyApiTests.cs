@@ -37,10 +37,9 @@ public class IpifyApiTests
             IIpifyApiHttpRepository httpRepository = container.Resolve<IIpifyApiHttpRepository>();
 
             string ipifyUri = (container.Configuration[nameof(ipifyUri)] ?? string.Empty).TrimEnd('/');
-            IDictionary<string, string> queryParameters = new Dictionary<string, string>();
             IQueryContent queryContent = EmptyContent.CreateNew();
-
-            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, queryParameters, queryContent);
+            
+            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, IIpifyApiQueryInformation.EmptyQueryParameters, queryContent);
             string actualResult = await httpRepository.HttpAsync(queryInformation);
 
             Assert.That(actualResult, Is.Not.Null);
@@ -62,10 +61,9 @@ public class IpifyApiTests
             IIpifyApiHttpRepository httpRepository = container.Resolve<IIpifyApiHttpRepository>();
 
             string ipifyUri = (container.Configuration[nameof(ipifyUri)] ?? string.Empty).TrimEnd('/');
-            IDictionary<string, string> queryParameters = new Dictionary<string, string>();
             IQueryContent queryContent = EmptyContent.CreateNew();
 
-            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, queryParameters, queryContent);
+            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, IIpifyApiQueryInformation.EmptyQueryParameters, queryContent);
             IResultInformation<string> actualResult = await httpRepository.HttpWithStatusAsync(queryInformation);
 
             Assert.That(actualResult, Is.Not.Null);
