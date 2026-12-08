@@ -146,7 +146,7 @@ public class AzMapsApiTests
     }
 
     private const string sampleResponse = """
-                {
+        {
             "summary": {
                 "query": "villeurbanne",
                 "queryType": "NON_NEAR",
