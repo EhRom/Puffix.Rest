@@ -10,7 +10,7 @@ using System.Text;
 using Tests.Puffix.Rest.Infra;
 using Tests.Puffix.Rest.Infra.Ipify;
 
-namespace Tests.Puffix.Rest;
+namespace Tests.Puffix.Rest.Main;
 
 public class IpifyApiTests
 {
@@ -37,9 +37,9 @@ public class IpifyApiTests
             IIpifyApiHttpRepository httpRepository = container.Resolve<IIpifyApiHttpRepository>();
 
             string ipifyUri = (container.Configuration[nameof(ipifyUri)] ?? string.Empty).TrimEnd('/');
-            IDictionary<string, string> queryParameters = new Dictionary<string, string>();
-
-            IIpifyApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, ipifyUri, string.Empty, queryParameters, string.Empty);
+            IQueryContent queryContent = EmptyContent.CreateNew();
+            
+            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, IIpifyApiQueryInformation.EmptyQueryParameters, queryContent);
             string actualResult = await httpRepository.HttpAsync(queryInformation);
 
             Assert.That(actualResult, Is.Not.Null);
@@ -61,9 +61,9 @@ public class IpifyApiTests
             IIpifyApiHttpRepository httpRepository = container.Resolve<IIpifyApiHttpRepository>();
 
             string ipifyUri = (container.Configuration[nameof(ipifyUri)] ?? string.Empty).TrimEnd('/');
-            IDictionary<string, string> queryParameters = new Dictionary<string, string>();
+            IQueryContent queryContent = EmptyContent.CreateNew();
 
-            IIpifyApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, ipifyUri, string.Empty, queryParameters, string.Empty);
+            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, IIpifyApiQueryInformation.EmptyQueryParameters, queryContent);
             IResultInformation<string> actualResult = await httpRepository.HttpWithStatusAsync(queryInformation);
 
             Assert.That(actualResult, Is.Not.Null);
@@ -107,13 +107,10 @@ public class IpifyApiTests
             // Test
             string ipifyUri = (container.Configuration[nameof(ipifyUri)] ?? string.Empty).TrimEnd('/');
             IDictionary<string, string> queryParameters = new Dictionary<string, string>();
+            IQueryContent queryContent = EmptyContent.CreateNew();
 
-            // TODO test JSON format >> ?format=json
-            //string expectedQueryParameters = BuildExpectedQueryParameters(queryParameters);
+            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, queryParameters, queryContent);
 
-            IIpifyApiQueryInformation queryInformation = httpRepository.BuildAuthenticatedQuery(token, HttpMethod.Get, ipifyUri, string.Empty, queryParameters, string.Empty);
-
-            // TODO test HttpWithStatusAsync
             string actualResult = await httpRepository.HttpAsync(queryInformation);
 
             // Check calls
@@ -139,9 +136,65 @@ public class IpifyApiTests
         }
     }
 
-    private static string BuildExpectedQueryParameters(IDictionary<string, string> queryParameters)
+    [Test]
+    public async Task UnitTestWithStatus()
     {
-        return string.Join('&', queryParameters.Select(kv => $"{kv.Key}={kv.Value}").ToList());
+        try
+        {
+            BuildMocks(container, out IIpifyApiToken token, out Mock<IHttpClientFactory> httpClientFactoryMock, out IIpifyApiHttpRepository httpRepository);
+
+            // Register HTTP Calls
+            using HttpContent expectedHttpContent = new StringContent(sampleResponse ?? string.Empty, Encoding.UTF8, "text/^plain");
+
+            Mock<HttpMessageHandler> mockHttpMessageHandlerMock = new Mock<HttpMessageHandler>();
+            mockHttpMessageHandlerMock.Protected()
+                .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+                .ReturnsAsync(new HttpResponseMessage
+                {
+                    StatusCode = HttpStatusCode.OK,
+                    Content = expectedHttpContent
+                });
+
+            using HttpClient httpClient = new HttpClient(mockHttpMessageHandlerMock.Object);
+
+            httpClientFactoryMock.Setup(httpClientFactory => httpClientFactory.CreateClient(It.IsAny<string>()))
+                .Returns(httpClient);
+
+            // Test
+            string ipifyUri = (container.Configuration[nameof(ipifyUri)] ?? string.Empty).TrimEnd('/');
+            IDictionary<string, string> queryParameters = new Dictionary<string, string>();
+            IQueryContent queryContent = EmptyContent.CreateNew();
+
+            IIpifyApiQueryInformation queryInformation = httpRepository.BuildQuery(token, HttpMethod.Get, IIpifyApiQueryInformation.EmptyHeaders, ipifyUri, string.Empty, queryParameters, queryContent);
+
+            IResultInformation<string> actualResult = await httpRepository.HttpWithStatusAsync(queryInformation);
+
+            // Check calls
+            httpClientFactoryMock.Verify(httpClientFactory => httpClientFactory.CreateClient(It.IsAny<string>()), Times.Once());
+            mockHttpMessageHandlerMock.Protected().Verify(
+                "SendAsync",
+                Times.Between(0, 1, Moq.Range.Inclusive),
+                ItExpr.Is<HttpRequestMessage>(req => req.Method == HttpMethod.Get && req.RequestUri!.AbsoluteUri.StartsWith(ipifyUri)),
+                ItExpr.IsAny<CancellationToken>()
+            );
+
+            // Check result
+            Assert.Multiple(() =>
+            {
+                Assert.That(actualResult, Is.Not.Null);
+                Assert.That(actualResult.ErrorContent, Is.Not.Null.And.Empty);
+                Assert.That(actualResult.IsSuccess, Is.True);
+                Assert.That(actualResult.ResultCode, Is.EqualTo(HttpStatusCode.OK));
+                Assert.That(actualResult.ResultContent, Is.Not.Null.And.Not.Empty);
+                Assert.That(actualResult.ResultContent, Is.EqualTo(sampleResponse));
+                Assert.That(actualResult.Headers, Is.Not.Null);
+                Assert.That(actualResult.Headers.Count, Is.EqualTo(0));
+            });
+        }
+        catch (Exception error)
+        {
+            Assert.Fail($"Error while testing {nameof(Test)}: {error.Message}");
+        }
     }
 
     private static void BuildMocks(IIoCContainer container,
